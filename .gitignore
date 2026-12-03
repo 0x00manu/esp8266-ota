@@ -1,0 +1,15 @@
+# PlatformIO build artifacts and downloaded libraries
+.pio/
+
+# VS Code editor settings and IntelliSense cache
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Optional: Ignore sensitive Wi-Fi/API credentials if you use a separate secrets header
+include/secrets.h
+src/secrets.h
+
+# OS-generated files
+.DS_Store
+Thumbs.db

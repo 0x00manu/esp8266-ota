@@ -2,65 +2,50 @@
 #include <ESP8266mDNS.h>
 #include <WiFiUdp.h>
 #include <ArduinoOTA.h>
+
 #define BlinkyPin 2
+
+// AP Credentials (password must be at least 8 characters)
+const char* ap_ssid = "ESP8266OTA";
+const char* ap_password = "ESP8266OTA";
+
+unsigned long previousMillis = 0;
+bool ledState = LOW;
+
 void SetupOTA();
 
-// Replace with your network credentials
-//const char* ssid = "ESP8266OTA";
-//const char* password = "ESP8266OTA";
-const char* ssid = "Redmi 13C";
-const char* password = "manuprakash";
-
-uint8_t timeout;
-void setup() 
-{
-    SetupOTA();
+void setup() {
+  SetupOTA();
 }
 
 void loop() {
   ArduinoOTA.handle();
-  digitalWrite(BlinkyPin,HIGH);
-  delay(100);
-  digitalWrite(BlinkyPin,LOW);
-  delay(100);
-  Serial.println("Hello World");
-  delay(1000);
+
+  // Non-blocking blink + print every 1000ms so OTA stays responsive
+  unsigned long currentMillis = millis();
+  if (currentMillis - previousMillis >= 1000) {
+    previousMillis = currentMillis;
+    ledState = !ledState;
+    digitalWrite(BlinkyPin, ledState);
+    Serial.println("Hello World");
+  }
 }
 
-void SetupOTA()
-{
-    timeout = 0;
-    pinMode(BlinkyPin,OUTPUT);
-	Serial.begin(115200);
-	Serial.println("Booting");
-	WiFi.mode(WIFI_STA);
-	WiFi.begin(ssid, password);
+void SetupOTA() {
+  pinMode(BlinkyPin, OUTPUT);
+  Serial.begin(115200);
+  Serial.println("\nBooting in AP Mode...");
 
-	while (WiFi.waitForConnectResult() != WL_CONNECTED) 
-	{
-		//use mobile hotspot anc connect laptop
-		timeout++;
-		if(timeout==5)
-		{
-			break;//dont try after 10s
-		}
-		Serial.println("Connection Failed! Rebooting...");
-		delay(5000);
-		//ESP.restart();
-	}
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(ap_ssid, ap_password);
 
-  // Port defaults to 8266
-  // ArduinoOTA.setPort(8266);
+  // Default AP IP is always 192.168.4.1
+  IPAddress myIP = WiFi.softAPIP();
+  Serial.print("AP IP address: ");
+  Serial.println(myIP);
 
-  // Hostname defaults to esp8266-[ChipID]
-  // ArduinoOTA.setHostname("myesp8266");
-
-  // No authentication by default
-  // ArduinoOTA.setPassword((const char *)"123");
-
-ArduinoOTA.onStart([]() 
-{
-	Serial.println("Start");
+  ArduinoOTA.onStart([]() {
+    Serial.println("Start");
   });
   ArduinoOTA.onEnd([]() {
     Serial.println("\nEnd");
@@ -76,12 +61,7 @@ ArduinoOTA.onStart([]()
     else if (error == OTA_RECEIVE_ERROR) Serial.println("Receive Failed");
     else if (error == OTA_END_ERROR) Serial.println("End Failed");
   });
+
   ArduinoOTA.begin();
-  Serial.println("Ready");
-  Serial.print("IP address: ");
-  //======================================
-  //note this ip and change platformio.ini
-  //upload_port = 192.168.38.126
-  //======================================
-  Serial.println(WiFi.localIP());
+  Serial.println("OTA Ready");
 }

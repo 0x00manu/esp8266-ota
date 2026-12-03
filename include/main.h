@@ -1,3 +1,6 @@
-#ifndef MAIN_H
-#define MAIN_H
-#endif
+#pragma once
+#include <ESP8266WiFi.h>
+#include <ESP8266mDNS.h>
+#include <WiFiUdp.h>
+#include <ArduinoOTA.h>
+#include "secrets.h"

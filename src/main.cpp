@@ -1,13 +1,8 @@
-#include <ESP8266WiFi.h>
-#include <ESP8266mDNS.h>
-#include <WiFiUdp.h>
-#include <ArduinoOTA.h>
-
+#include "main.h"
 #define BlinkyPin 2
+//const char* ap_ssid = "***";    //see secrets.h for credentials
+//const char* ap_password = "***";//see secrets.h for credentials
 
-// AP Credentials (password must be at least 8 characters)
-const char* ap_ssid = "ESP8266OTA";
-const char* ap_password = "ESP8266OTA";
 
 unsigned long previousMillis = 0;
 bool ledState = LOW;
